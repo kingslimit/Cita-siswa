@@ -31,6 +31,7 @@ class StudentSideTest extends TestCase
     {
         $user = new User(['name' => 'Siswa Contoh', 'email' => $email, 'password' => 'rahasia123']);
         $user->role = User::ROLE_USER;
+        $user->email_verified_at = now();
         $user->save();
 
         return $user;
@@ -48,7 +49,7 @@ class StudentSideTest extends TestCase
 
     public function test_guests_are_redirected_to_login_on_every_page(): void
     {
-        foreach (['/', '/dashboard', '/riwayat', '/alert', '/settings/personal', '/find-scholarship',
+        foreach (['/dashboard', '/riwayat', '/alert', '/settings/personal', '/find-scholarship',
             '/find-scholarship/1', '/lomba', '/lomba/1', '/alumni', '/alumni/1', '/go/scholarship/1'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
@@ -62,7 +63,7 @@ class StudentSideTest extends TestCase
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
             'role' => 'admin', // harus diabaikan
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'budi@contoh.test')->first();
         $this->assertNotNull($user);

@@ -71,8 +71,9 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        // Siswa ke Beranda, mentor ke /mentor, admin ke /admin.
-        return redirect($user->homeUrl());
+        // Kembali ke halaman yang tadi dituju (mis. link verifikasi email). Kalau tidak ada:
+        // siswa ke Beranda, mentor ke /mentor, admin ke /admin.
+        return redirect()->intended($user->homeUrl());
     }
 
     public function showRegister(): View
@@ -100,10 +101,17 @@ class AuthController extends Controller
         }
         $user->save();
 
+        // Kirim email verifikasi. Kalau pengiriman gagal, pendaftaran tetap jadi dan siswa bisa kirim ulang.
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
+        return redirect()->route('verification.notice');
     }
 
     public function logout(Request $request): RedirectResponse

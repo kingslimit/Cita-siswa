@@ -66,6 +66,7 @@
 <main class="flex-1">
     <div class="page py-6 sm:py-8 space-y-6">
         @include('partials.flash')
+        @include('partials.verify-banner')
         @yield('content')
     </div>
 </main>

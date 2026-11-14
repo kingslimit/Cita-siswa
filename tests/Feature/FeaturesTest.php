@@ -32,6 +32,7 @@ class FeaturesTest extends TestCase
     {
         $user = new User(['name' => ucfirst($role).' '.$email, 'email' => $email, 'password' => 'rahasia123']);
         $user->role = $role;
+        $user->email_verified_at = now();
         $user->save();
 
         return $user;
@@ -284,9 +285,9 @@ class FeaturesTest extends TestCase
 
     // ---------- UTM ----------
 
-    public function test_utm_visit_is_recorded_once_per_visitor_even_when_redirected_to_login(): void
+    public function test_utm_visit_is_recorded_once_per_visitor_on_the_guest_landing_page(): void
     {
-        $first = $this->get('/?utm_source=Instagram&utm_medium=reels&utm_campaign=Podcast-Eps1')->assertRedirect('/login');
+        $first = $this->get('/?utm_source=Instagram&utm_medium=reels&utm_campaign=Podcast-Eps1')->assertOk();
         $visitor = $first->getCookie('cs_visitor', false)->getValue();
 
         // kunjungan ulang oleh pengunjung yang sama (membawa cookie)
@@ -321,7 +322,7 @@ class FeaturesTest extends TestCase
 
         $this->withUnencryptedCookie('cs_utm', $utm)->post('/register', [
             'name' => 'Siswa IG', 'email' => 'ig@contoh.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
-        ])->assertRedirect('/');
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'ig@contoh.test')->firstOrFail();
         $this->assertSame('instagram', $user->utm_source);
@@ -358,7 +359,7 @@ class FeaturesTest extends TestCase
         $this->user('organik@contoh.test'); // tanpa kampanye: tidak ikut tabel kampanye
 
         $response = $this->actingAs($admin)->get('/admin/funnel')->assertOk()->assertSee('eps1')->assertSee('25,0%');
-        $response->assertSee('Pendaftaran')->assertSee('Belum ada verifikasi email', false);
+        $response->assertSee('Pendaftaran')->assertSee('email yang sudah terverifikasi', false);
     }
 
     public function test_funnel_ctr_uses_manual_impressions_and_validates_input(): void

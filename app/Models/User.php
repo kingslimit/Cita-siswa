@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordId;
+use App\Notifications\VerifyEmailId;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -95,6 +97,27 @@ class User extends Authenticatable
     public function mentorProfile(): HasOne
     {
         return $this->hasOne(MentorProfile::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * Verifikasi email hanya diwajibkan untuk siswa.
+     * Akun mentor dan admin dibuat oleh admin/seeder, jadi selalu dianggap terverifikasi.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! $this->isStudent() || ! is_null($this->email_verified_at);
+    }
+
+    /** Email verifikasi dalam bahasa Indonesia. */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailId);
+    }
+
+    /** Email reset password dalam bahasa Indonesia. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordId($token));
     }
 
     public function isStudent(): bool

@@ -136,7 +136,23 @@ class SettingsController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
         ]);
 
+        $emailChanged = $data['email'] !== $user->email;
+
         $user->update($data);
+
+        // Email baru harus diverifikasi lagi.
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+            $user->save();
+
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            return back()->with('status', 'Perubahan tersimpan. Kami kirim email verifikasi ke alamat barumu.');
+        }
 
         return back()->with('status', 'Perubahan tersimpan.');
     }

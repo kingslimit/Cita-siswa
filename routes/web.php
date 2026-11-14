@@ -15,6 +15,7 @@ use App\Http\Controllers\AppliedController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
 use App\Http\Controllers\Mentor\ProfileController as MentorProfileController;
 use App\Http\Controllers\Mentor\RequestController as MentorRequestController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Mentor\TestimonialController as MentorTestimonialContro
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MentorController;
 use App\Http\Controllers\PanelPasswordController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ReviewRequestController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\SettingsController;
@@ -44,6 +46,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Lupa password (link reset dikirim ke email)
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:6,1')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -69,8 +77,13 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // Tombol "Apply Now": catat klik lalu arahkan ke situs resmi
     Route::get('/go/{type}/{id}', [ApplyController::class, 'go'])->whereNumber('id')->name('apply.go');
 
-    // "Minta masukan mentor"
-    Route::post('/review-requests', [ReviewRequestController::class, 'store'])->name('review-requests.store');
+    // Verifikasi email (hanya siswa yang diwajibkan)
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1')->name('verification.send');
+
+    // "Minta masukan mentor" (butuh email terverifikasi)
+    Route::post('/review-requests', [ReviewRequestController::class, 'store'])->middleware('verified')->name('review-requests.store');
     Route::post('/review-requests/{reviewRequest}/cancel', [ReviewRequestController::class, 'cancel'])->whereNumber('reviewRequest')->name('review-requests.cancel');
 
     // Dashboard
@@ -101,7 +114,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     });
 
     // CV dan esai (PDF, maks 2 MB, privat)
-    Route::post('/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
+    // Mengunggah berkas butuh email terverifikasi; membuka dan menghapus berkas sendiri tidak dikunci.
+    Route::post('/submissions', [SubmissionController::class, 'store'])->middleware('verified')->name('submissions.store');
     Route::get('/submissions/{submission}', [SubmissionController::class, 'download'])->name('submissions.download');
     Route::delete('/submissions/{submission}', [SubmissionController::class, 'destroy'])->name('submissions.destroy');
 });

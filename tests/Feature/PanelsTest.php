@@ -32,6 +32,7 @@ class PanelsTest extends TestCase
     {
         $user = new User(['name' => ucfirst($role).' '.$email, 'email' => $email, 'password' => 'rahasia123']);
         $user->role = $role;
+        $user->email_verified_at = now();
         foreach ($extra as $k => $v) {
             $user->{$k} = $v;
         }

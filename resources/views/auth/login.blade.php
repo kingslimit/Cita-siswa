@@ -37,10 +37,10 @@
     <button type="submit" class="btn btn-primary w-full">Masuk</button>
 </form>
 
+<p class="text-center text-sm"><a href="{{ route('password.request') }}" class="link">Lupa password?</a></p>
 @unless ($asAdmin)
 <p class="text-center text-sm text-muted">
     Belum punya akun? <a href="{{ route('register') }}" class="link">Daftar</a>
 </p>
-<p class="text-center text-xs text-muted">Lupa password? Hubungi admin untuk mengatur ulang.</p>
 @endunless
 @endsection
