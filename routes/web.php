@@ -49,11 +49,15 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // ============================================================
+// HALAMAN DEPAN: tamu melihat sambutan, siswa melihat Beranda
+// (pemisahan peran ada di HomeController@index)
+// ============================================================
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// ============================================================
 // SISI SISWA (role: user)
 // ============================================================
 Route::middleware(['auth', 'role:user'])->group(function () {
-    Route::get('/', [HomeController::class, 'index']);
-
     // Info beasiswa, lomba, alumni/mentor
     Route::get('/find-scholarship', [ScholarshipController::class, 'index']);
     Route::get('/find-scholarship/{id}', [ScholarshipController::class, 'show'])->whereNumber('id');

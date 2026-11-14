@@ -14,9 +14,12 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View
+    public function showLogin(Request $request): View
     {
-        return view('auth.login');
+        // Dua pilihan masuk: siswa (juga dipakai mentor) dan admin.
+        return view('auth.login', [
+            'sebagai' => $request->query('sebagai') === 'admin' ? 'admin' : 'siswa',
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -54,6 +57,16 @@ class AuthController extends Controller
 
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'Akun ini dinonaktifkan.']);
+        }
+
+        // Dari pilihan "Masuk sebagai Admin": hanya akun admin yang boleh lewat.
+        if ($request->input('sebagai') === 'admin' && $user->role !== User::ROLE_ADMIN) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login', ['sebagai' => 'admin'])->withInput($request->only('email'))
+                ->withErrors(['email' => 'Ini bukan akun admin. Silakan masuk lewat pilihan Siswa.']);
         }
 
         $request->session()->regenerate();

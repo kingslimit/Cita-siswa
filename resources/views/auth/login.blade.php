@@ -1,12 +1,28 @@
 @extends('layouts.guest')
 @section('title', 'Masuk')
 
+@php($asAdmin = ($sebagai ?? 'siswa') === 'admin')
+
 @section('content')
-<h1 class="h2">Masuk</h1>
+{{-- Dua pilihan masuk --}}
+<div class="grid grid-cols-2 gap-2" role="tablist" aria-label="Masuk sebagai">
+    <a href="{{ route('login') }}" role="tab" aria-selected="{{ $asAdmin ? 'false' : 'true' }}"
+       class="btn {{ $asAdmin ? 'btn-soft' : 'btn-primary' }}">Siswa</a>
+    <a href="{{ route('login', ['sebagai' => 'admin']) }}" role="tab" aria-selected="{{ $asAdmin ? 'true' : 'false' }}"
+       class="btn {{ $asAdmin ? 'btn-primary' : 'btn-soft' }}">Admin</a>
+</div>
+
+<div class="space-y-1">
+    <h1 class="h2">{{ $asAdmin ? 'Masuk sebagai Admin' : 'Masuk sebagai Siswa' }}</h1>
+    <p class="text-sm text-muted">
+        {{ $asAdmin ? 'Khusus pengelola website CITA SISWA.' : 'Kakak alumni mentor juga masuk lewat sini.' }}
+    </p>
+</div>
 @include('partials.flash')
 
 <form action="{{ route('login') }}" method="POST" class="space-y-4">
     @csrf
+    <input type="hidden" name="sebagai" value="{{ $asAdmin ? 'admin' : 'siswa' }}">
     <div>
         <label for="email" class="label">Email</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="input">
@@ -21,8 +37,10 @@
     <button type="submit" class="btn btn-primary w-full">Masuk</button>
 </form>
 
+@unless ($asAdmin)
 <p class="text-center text-sm text-muted">
     Belum punya akun? <a href="{{ route('register') }}" class="link">Daftar</a>
 </p>
 <p class="text-center text-xs text-muted">Lupa password? Hubungi admin untuk mengatur ulang.</p>
+@endunless
 @endsection
