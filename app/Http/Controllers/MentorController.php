@@ -20,7 +20,7 @@ class MentorController extends Controller
         $lokasi = (string) $request->query('lokasi', '');
         $kategori = (string) $request->query('kategori', '');
 
-        $query = MentorProfile::query()->select(self::COLUMNS)->orderBy('id');
+        $query = MentorProfile::query()->select(self::COLUMNS)->with('scholarships:id,nama')->orderBy('id');
 
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
@@ -28,7 +28,9 @@ class MentorController extends Controller
                 $w->where('nama', 'like', $like)
                     ->orWhere('lokasi', 'like', $like)
                     ->orWhere('beasiswa', 'like', $like)
-                    ->orWhere('tipe', 'like', $like);
+                    ->orWhere('tipe', 'like', $like)
+                    // Nama beasiswa yang ditautkan admin ikut dicari.
+                    ->orWhereHas('scholarships', fn ($s) => $s->where('scholarships.nama', 'like', $like));
             });
         }
         if ($lokasi !== '') {
@@ -48,7 +50,7 @@ class MentorController extends Controller
 
     public function show(int $id): View
     {
-        $mentor = MentorProfile::select(self::COLUMNS)->findOrFail($id);
+        $mentor = MentorProfile::select(self::COLUMNS)->with('scholarships')->findOrFail($id);
 
         return view('detail', [
             'a' => $mentor,

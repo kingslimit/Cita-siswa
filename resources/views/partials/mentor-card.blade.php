@@ -6,7 +6,7 @@
             @if ($m['lokasi'])<p class="text-sm text-muted line-clamp-1">{{ $m['lokasi'] }}</p>@endif
         </div>
     </div>
-    @if ($m['beasiswa'])<p class="text-sm"><span class="font-bold">Beasiswa:</span> {{ $m['beasiswa'] }}</p>@endif
+    @if ($m->scholarshipNames() !== '')<p class="text-sm"><span class="font-bold">Beasiswa:</span> {{ $m->scholarshipNames() }}</p>@endif
     @if ($m['kategori'])<div><span class="badge badge-blue">{{ $m['kategori'] }}</span></div>@endif
     <p class="mt-auto text-xs font-bold text-brand-500">Kenalan &rarr;</p>
 </a>

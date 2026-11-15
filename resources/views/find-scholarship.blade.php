@@ -8,10 +8,10 @@
     <p class="text-muted">Klik satu beasiswa untuk melihat ringkasan dan link ke situs resminya.</p>
 </div>
 
-@include('partials.filter-bar', ['action' => '/find-scholarship', 'placeholder' => 'Nama beasiswa atau penyelenggara'])
+@include('partials.scholarship-filter', ['count' => $scholarships->count()])
 
 @if ($scholarships->isEmpty())
-    <div class="card card-pad text-center text-muted">Tidak ada beasiswa yang cocok. Coba kata kunci lain.</div>
+    <div class="card card-pad text-center text-muted">Tidak ada beasiswa yang cocok. Coba kurangi centang atau ganti kata kunci.</div>
 @else
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($scholarships as $s)

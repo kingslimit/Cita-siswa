@@ -22,7 +22,11 @@
 
 <div class="notice notice-info space-y-1 text-xs font-semibold leading-relaxed">
     <p><b>ACR</b> = siswa yang mengunggah berkas &divide; klik link &times; 100%. <b>CTR</b> = klik &divide; impresi &times; 100% (isi impresi di tabel).</p>
-    <p><b>Pendaftaran</b> = akun siswa dengan email yang sudah terverifikasi. Akun yang belum klik link di emailnya tidak dihitung.</p>
+    @if ($verificationRequired)
+        <p><b>Pendaftaran</b> = akun siswa dengan email yang sudah terverifikasi. Akun yang belum klik link di emailnya tidak dihitung.</p>
+    @else
+        <p><b>Pendaftaran</b> = semua akun siswa yang mendaftar. Verifikasi email sedang dimatikan, jadi tidak ada yang disaring.</p>
+    @endif
     <p>Hanya pendaftar yang datang lewat link kampanye yang masuk tabel. Total siswa terdaftar semuanya: {{ $allStudents }}.</p>
 </div>
 

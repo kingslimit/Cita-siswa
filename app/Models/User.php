@@ -99,18 +99,32 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(MentorProfile::class)->withoutGlobalScopes();
     }
 
+    /** Apakah verifikasi email sedang diwajibkan? Sakelarnya REQUIRE_EMAIL_VERIFICATION di .env. */
+    public static function emailVerificationRequired(): bool
+    {
+        return (bool) config('site.require_email_verification', true);
+    }
+
     /**
      * Verifikasi email hanya diwajibkan untuk siswa.
      * Akun mentor dan admin dibuat oleh admin/seeder, jadi selalu dianggap terverifikasi.
+     * Kalau verifikasi sedang dimatikan, semua siswa dianggap lolos: tidak ada yang diblokir dan banner tidak tampil.
+     * (Status asli di kolom email_verified_at tidak diubah, jadi saat dinyalakan lagi yang belum verifikasi diminta verifikasi.)
      */
     public function hasVerifiedEmail(): bool
     {
-        return ! $this->isStudent() || ! is_null($this->email_verified_at);
+        return ! $this->isStudent()
+            || ! static::emailVerificationRequired()
+            || ! is_null($this->email_verified_at);
     }
 
-    /** Email verifikasi dalam bahasa Indonesia. */
+    /** Email verifikasi dalam bahasa Indonesia. Tidak mengirim apa-apa kalau verifikasi sedang dimatikan. */
     public function sendEmailVerificationNotification(): void
     {
+        if (! static::emailVerificationRequired()) {
+            return;
+        }
+
         $this->notify(new VerifyEmailId);
     }
 

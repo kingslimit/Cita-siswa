@@ -13,8 +13,9 @@
             <div class="flex flex-wrap gap-1.5">
                 @if ($s['kategori'])<span class="badge badge-blue">{{ $s['kategori'] }}</span>@endif
                 @if ($s['tipe'])<span class="badge badge-yellow">{{ $s['tipe'] }}</span>@endif
-                @if ($s['level'])<span class="badge badge-gray">{{ $s['level'] }}</span>@endif
+                @if ($s->levelLabel())<span class="badge badge-gray">{{ $s->levelLabel() }}</span>@endif
                 @if ($s['lokasi'])<span class="badge badge-gray">{{ $s['lokasi'] }}</span>@endif
+                @if ($s->endsLabel())<span class="badge badge-red">{{ $s->endsLabel() }}</span>@endif
             </div>
         </div>
     </div>
@@ -42,10 +43,30 @@
             </section>
         @endif
 
+        @if ($alumni->isNotEmpty())
+            <section class="card card-pad space-y-3">
+                <h2 class="h3">Alumni yang pernah mendapat beasiswa ini</h2>
+                <ul class="grid gap-2 sm:grid-cols-2">
+                    @foreach ($alumni as $person)
+                        <li>
+                            <a href="/alumni/{{ $person->id }}" class="card card-hover flex items-center gap-3 p-3">
+                                <span class="avatar !size-10 !text-sm">{{ \App\Support\Palette::initial($person->nama) }}</span>
+                                <span class="min-w-0">
+                                    <span class="block font-extrabold leading-snug">{{ $person->nama }}</span>
+                                    @if ($person->tipe)<span class="block text-xs text-muted line-clamp-1">{{ $person->tipe }}</span>@endif
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="text-xs text-muted">Ketuk nama untuk membaca cerita mereka.</p>
+            </section>
+        @endif
+
         <section class="card card-pad">
             <h2 class="h3 mb-3">Info penyelenggara</h2>
             <dl class="grid gap-3 text-sm sm:grid-cols-2">
-                @foreach ([['Lokasi', $s['lokasi']], ['Jenjang', $s['level']], ['Deadline', $s['deadline']], ['Jenis lembaga', $s['org_type']], ['Berdiri', $s['founded']], ['Ukuran', $s['size']], ['Telepon', $s['phone']], ['Email', $s['email']]] as [$label, $value])
+                @foreach ([['Lokasi', $s['lokasi']], ['Jenjang', $s->levelLabel()], ['Deadline', $s['deadline']], ['Tanggal berakhir', $s->endsOnText()], ['Jenis lembaga', $s['org_type']], ['Berdiri', $s['founded']], ['Ukuran', $s['size']], ['Telepon', $s['phone']], ['Email', $s['email']]] as [$label, $value])
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wide text-muted">{{ $label }}</dt>
                         <dd class="font-semibold">{{ filled($value) ? $value : '-' }}</dd>

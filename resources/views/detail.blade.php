@@ -19,7 +19,24 @@
 
 <div class="grid gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
-        @if ($a['beasiswa'])
+        @if ($a->scholarships->isNotEmpty())
+            <section class="card card-pad space-y-3">
+                <h2 class="h3">Beasiswa yang diterima</h2>
+                <ul class="space-y-2">
+                    @foreach ($a->scholarships as $sch)
+                        <li class="flex flex-wrap items-center gap-2">
+                            {{-- Beasiswa yang sudah berakhir tetap disebut, tapi tanpa tautan (halamannya sudah tidak ada untuk siswa). --}}
+                            @if ($sch->isExpired())
+                                <span class="font-semibold">{{ $sch->nama }}</span>
+                                <span class="badge badge-gray">Sudah berakhir</span>
+                            @else
+                                <a href="/find-scholarship/{{ $sch->id }}" class="link font-semibold">{{ $sch->nama }} &rarr;</a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @elseif ($a['beasiswa'])
             <section class="card card-pad space-y-1">
                 <h2 class="h3">Beasiswa yang diterima</h2>
                 <p class="text-muted">{{ $a['beasiswa'] }}</p>

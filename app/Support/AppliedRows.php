@@ -74,7 +74,9 @@ class AppliedRows
                 'kind' => $type,
                 'logo' => $isCompetition ? Palette::initial($target->nama) : ($target->logo_text ?: Palette::initial($target->nama)),
                 'tile' => Palette::tile($isCompetition ? 'c'.$target->id : $target->id),
-                'detail_url' => ($isCompetition ? '/lomba/' : '/find-scholarship/').$target->id,
+                // Yang sudah berakhir tetap tercatat di Riwayat, tapi halaman detailnya sudah tidak ada untuk siswa.
+                'expired' => $target->isExpired(),
+                'detail_url' => $target->isExpired() ? null : ($isCompetition ? '/lomba/' : '/find-scholarship/').$target->id,
                 'date' => $sortAt?->translatedFormat('d M Y, H:i'),
                 'sort_at' => $sortAt,
 

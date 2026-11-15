@@ -12,6 +12,9 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** Jumlah video alumni di Beranda. Dibuat sedikit supaya halaman tetap ringan. */
+    public const VIDEO_LIMIT = 2;
+
     /**
      * Alamat "/":
      *  - tamu (belum login): halaman sambutan dengan ajakan masuk/daftar
@@ -37,8 +40,17 @@ class HomeController extends Controller
         return view('welcome', [
             'scholarships' => Scholarship::orderByDesc('id')->limit(6)->get(),
             'competitions' => Competition::orderByDesc('id')->limit(3)->get(),
+            // Video alumni: dipilih otomatis (maksimal 2, acak tiap halaman dibuka).
+            // Hanya alumni yang tampil di publik dan sudah memasang link YouTube.
+            'videoMentors' => MentorProfile::withVideo()
+                ->select(['id', 'nama', 'beasiswa', 'youtube'])
+                ->with('scholarships:id,nama')
+                ->inRandomOrder()->limit(10)->get()
+                ->filter(fn (MentorProfile $m) => $m->hasPlayableVideo())
+                ->take(self::VIDEO_LIMIT)->values(),
             // Nomor WhatsApp tidak pernah diambil untuk halaman umum.
             'mentors' => MentorProfile::select(['id', 'nama', 'tipe', 'lokasi', 'beasiswa', 'kategori', 'is_sample'])
+                ->with('scholarships:id,nama')
                 ->orderByDesc('id')->limit(3)->get(),
         ]);
     }

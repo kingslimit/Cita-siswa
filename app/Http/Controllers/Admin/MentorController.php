@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Mentor\ProfileController as MentorProfileController;
 use App\Http\Controllers\ScholarshipController as PublicScholarshipController;
 use App\Models\MentorProfile;
+use App\Models\Scholarship;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -67,9 +70,14 @@ class MentorController extends Controller
 
     public function edit(int $mentor): View
     {
+        $item = MentorProfile::withoutGlobalScopes()->with('user')->findOrFail($mentor);
+
         return view('admin.mentors.edit', [
-            'item' => MentorProfile::withoutGlobalScopes()->with('user')->findOrFail($mentor),
+            'item' => $item,
             'kategori' => self::KATEGORI,
+            // Semua beasiswa (termasuk yang sudah berakhir atau disembunyikan) supaya tautan lama tidak terlepas.
+            'scholarships' => Scholarship::withoutGlobalScopes()->orderBy('nama')->get(['id', 'nama', 'ends_on', 'is_visible']),
+            'linkedIds' => DB::table('mentor_profile_scholarship')->where('mentor_profile_id', $item->id)->pluck('scholarship_id')->all(),
         ]);
     }
 
@@ -88,6 +96,8 @@ class MentorController extends Controller
             'youtube' => ['nullable', 'string', 'max:255'],
             'whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s\-]{7,18}$/'],
             'max_active_requests' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'scholarship_ids' => ['nullable', 'array'],
+            'scholarship_ids.*' => ['integer', Rule::exists('scholarships', 'id')],
         ], [
             'whatsapp.regex' => 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.',
         ]);
@@ -97,7 +107,16 @@ class MentorController extends Controller
         $data['is_visible'] = $request->boolean('is_visible');
         $data['is_sample'] = $request->boolean('is_sample');
 
-        $item->update($data);
+        $scholarshipIds = array_unique(array_map('intval', Arr::pull($data, 'scholarship_ids', [])));
+
+        DB::transaction(function () use ($item, $data, $scholarshipIds, $request) {
+            $item->update($data);
+
+            // Tautan ke beasiswa hanya diubah kalau kolomnya memang ikut dikirim dari form.
+            if ($request->has('scholarship_ids_present')) {
+                $item->scholarships()->sync($scholarshipIds);
+            }
+        });
 
         return back()->with('status', 'Perubahan tersimpan.');
     }

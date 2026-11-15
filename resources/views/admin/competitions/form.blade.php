@@ -20,6 +20,7 @@
             @include('panel._field', ['name' => 'beasiswa', 'label' => 'Hadiah atau program terkait', 'value' => $item->beasiswa])
             @include('panel._field', ['name' => 'founded', 'label' => 'Tanggal', 'value' => $item->founded])
             @include('panel._field', ['name' => 'biaya', 'label' => 'Biaya', 'value' => $item->biaya, 'help' => 'Jangan menulis "gratis" kecuali sudah dipastikan di situs resmi.'])
+            @include('panel._field', ['name' => 'ends_on', 'label' => 'Tanggal berakhir', 'type' => 'date', 'value' => $item->ends_on?->format('Y-m-d'), 'help' => 'Setelah tanggal ini lewat, lomba otomatis hilang dari halaman siswa. Kosongkan kalau belum pasti.'])
             @include('panel._field', ['name' => 'phone', 'label' => 'Telepon', 'value' => $item->phone])
             @include('panel._field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'value' => $item->email])
             @include('panel._field', ['name' => 'avatar_color', 'label' => 'Warna logo (class Tailwind)', 'value' => $item->avatar_color, 'placeholder' => 'bg-[#E94D74]'])

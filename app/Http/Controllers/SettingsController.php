@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -151,7 +152,9 @@ class SettingsController extends Controller
                 report($e);
             }
 
-            return back()->with('status', 'Perubahan tersimpan. Kami kirim email verifikasi ke alamat barumu.');
+            return back()->with('status', User::emailVerificationRequired()
+                ? 'Perubahan tersimpan. Kami kirim email verifikasi ke alamat barumu.'
+                : 'Perubahan tersimpan.');
         }
 
         return back()->with('status', 'Perubahan tersimpan.');

@@ -12,5 +12,8 @@
         @if ($c['lokasi'])<span class="badge badge-gray">{{ $c['lokasi'] }}</span>@endif
     </div>
     @if ($c['description'])<p class="text-sm text-muted line-clamp-2">{{ $c['description'] }}</p>@endif
-    <p class="mt-auto text-xs font-bold text-brand-500">Lihat detail &rarr;</p>
+    <div class="mt-auto flex items-center justify-between gap-2">
+        <p class="text-xs font-bold text-brand-500">Lihat detail &rarr;</p>
+        @if ($c->endsLabel())<span class="text-right text-xs font-bold text-muted">{{ $c->endsLabel() }}</span>@endif
+    </div>
 </a>

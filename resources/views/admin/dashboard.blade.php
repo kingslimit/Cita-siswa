@@ -15,6 +15,21 @@
 </div>
 <p class="help">Angka beasiswa, lomba, dan mentor tidak menghitung data contoh.</p>
 
+@if ($expiredScholarships > 0 || $expiredCompetitions > 0)
+    <div class="notice notice-warn">
+        <p class="font-semibold">Sudah berakhir dan tidak tampil lagi ke siswa:</p>
+        <ul class="mt-1 list-disc pl-5">
+            @if ($expiredScholarships > 0)
+                <li>{{ $expiredScholarships }} beasiswa. <a href="{{ route('admin.scholarships.index', ['berakhir' => 1]) }}" class="font-semibold underline">Lihat daftarnya</a></li>
+            @endif
+            @if ($expiredCompetitions > 0)
+                <li>{{ $expiredCompetitions }} lomba. <a href="{{ route('admin.competitions.index', ['berakhir' => 1]) }}" class="font-semibold underline">Lihat daftarnya</a></li>
+            @endif
+        </ul>
+        <p class="mt-1 text-sm">Kalau penyelenggara memperpanjang tenggat, ubah tanggal berakhirnya di halaman edit. Langsung tampil lagi ke siswa.</p>
+    </div>
+@endif
+
 @if ($samples > 0)
     <div class="notice notice-warn">
         Masih ada {{ $samples }} data contoh yang tampil ke siswa.

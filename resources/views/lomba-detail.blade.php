@@ -14,6 +14,7 @@
                 @if ($a['kategori'])<span class="badge badge-blue">{{ $a['kategori'] }}</span>@endif
                 @if ($a['mode'])<span class="badge badge-yellow">{{ $a['mode'] }}</span>@endif
                 @if ($a['lokasi'])<span class="badge badge-gray">{{ $a['lokasi'] }}</span>@endif
+                @if ($a->endsLabel())<span class="badge badge-red">{{ $a->endsLabel() }}</span>@endif
             </div>
         </div>
     </div>
@@ -45,7 +46,7 @@
         <section class="card card-pad">
             <h2 class="h3 mb-3">Info lomba</h2>
             <dl class="grid gap-3 text-sm sm:grid-cols-2">
-                @foreach ([['Lokasi', $a['lokasi']], ['Mode', $a['mode']], ['Tanggal', $a['founded']], ['Biaya', $a['biaya']], ['Telepon', $a['phone']], ['Email', $a['email']]] as [$label, $value])
+                @foreach ([['Lokasi', $a['lokasi']], ['Mode', $a['mode']], ['Tanggal', $a['founded']], ['Tanggal berakhir', $a->endsOnText()], ['Biaya', $a['biaya']], ['Telepon', $a['phone']], ['Email', $a['email']]] as [$label, $value])
                     <div>
                         <dt class="text-xs font-bold uppercase tracking-wide text-muted">{{ $label }}</dt>
                         <dd class="font-semibold">{{ filled($value) ? $value : '-' }}</dd>

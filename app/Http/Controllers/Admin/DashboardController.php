@@ -19,6 +19,8 @@ class DashboardController extends Controller
             'mentors' => MentorProfile::withoutGlobalScopes()->where('is_sample', false)->count(),
             'scholarships' => Scholarship::withoutGlobalScopes()->where('is_sample', false)->count(),
             'competitions' => Competition::withoutGlobalScopes()->where('is_sample', false)->count(),
+            'expiredScholarships' => Scholarship::withoutGlobalScopes()->expired()->count(),
+            'expiredCompetitions' => Competition::withoutGlobalScopes()->expired()->count(),
             'pending' => ReviewRequest::where('status', ReviewRequest::PENDING)->count(),
             'samples' => Scholarship::withoutGlobalScopes()->where('is_sample', true)->count()
                 + Competition::withoutGlobalScopes()->where('is_sample', true)->count()

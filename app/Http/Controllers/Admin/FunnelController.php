@@ -32,10 +32,10 @@ class FunnelController extends Controller
         $users = User::query()
             ->where('role', User::ROLE_USER)->whereNotNull('utm_source')
             ->selectRaw("coalesce(utm_campaign, '') as campaign,
-                sum(case when email_verified_at is not null then 1 else 0 end) as registrations,
+                sum(case when email_verified_at is not null or ? = 1 then 1 else 0 end) as registrations,
                 sum(exists (select 1 from submissions s where s.user_id = users.id)) as uploaders,
                 sum(exists (select 1 from applications a where a.user_id = users.id)) as forwarded,
-                sum(exists (select 1 from review_requests r where r.user_id = users.id)) as requested")
+                sum(exists (select 1 from review_requests r where r.user_id = users.id)) as requested", [User::emailVerificationRequired() ? 0 : 1])
             ->groupBy('campaign')->get()->keyBy('campaign');
 
         $impressions = Campaign::pluck('impressions', 'utm_campaign');
@@ -84,6 +84,7 @@ class FunnelController extends Controller
             ],
             'allStudents' => User::where('role', User::ROLE_USER)->count(),
             'statusCounts' => $statusCounts,
+            'verificationRequired' => User::emailVerificationRequired(),
         ]);
     }
 

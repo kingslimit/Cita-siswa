@@ -15,12 +15,14 @@ class CompetitionController extends Controller
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
+        $onlyExpired = $request->boolean('berakhir');
 
         $items = Competition::withoutGlobalScopes()
             ->when($q !== '', fn ($w) => $w->where('nama', 'like', '%'.PublicScholarshipController::escapeLike($q).'%'))
+            ->when($onlyExpired, fn ($w) => $w->expired())
             ->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return view('admin.competitions.index', ['items' => $items, 'q' => $q]);
+        return view('admin.competitions.index', ['items' => $items, 'q' => $q, 'onlyExpired' => $onlyExpired]);
     }
 
     public function create(): View
@@ -65,6 +67,7 @@ class CompetitionController extends Controller
             'kategori' => ['nullable', 'string', 'max:255'],
             'founded' => ['nullable', 'string', 'max:255'],
             'biaya' => ['nullable', 'string', 'max:255'],
+            'ends_on' => ['nullable', 'date'],
             'website' => ['nullable', 'string', 'max:255', function ($attr, $value, $fail) {
                 if (filled($value) && Url::official($value) === null) {
                     $fail('Link resmi harus berupa alamat web (http atau https).');

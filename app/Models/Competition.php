@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasExpiry;
 use App\Models\Concerns\HasVisibility;
 use Illuminate\Database\Eloquent\Model;
 
 class Competition extends Model
 {
+    use HasExpiry;
     use HasVisibility;
 
     protected $guarded = ['id'];
@@ -17,6 +19,7 @@ class Competition extends Model
             'is_sample' => 'boolean',
             'is_visible' => 'boolean',
             'last_checked_at' => 'date',
+            'ends_on' => 'date',
         ];
     }
 

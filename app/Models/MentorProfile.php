@@ -6,6 +6,7 @@ use App\Models\Concerns\HasVisibility;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MentorProfile extends Model
@@ -31,6 +32,30 @@ class MentorProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Beasiswa yang pernah diterima alumni ini (ditautkan admin).
+     * Yang sudah lewat tanggal berakhir tetap ikut: itu bagian dari kisah alumni. Hanya yang disembunyikan admin yang tidak.
+     */
+    public function scholarships(): BelongsToMany
+    {
+        return $this->belongsToMany(Scholarship::class, 'mentor_profile_scholarship')
+            ->withoutGlobalScope('not_expired')
+            ->orderBy('scholarships.nama');
+    }
+
+    /**
+     * Teks beasiswa untuk kartu alumni: nama beasiswa yang ditautkan (kalau sudah dimuat), kalau tidak ada pakai teks lama.
+     * Muat relasinya dengan with('scholarships:id,nama') supaya tidak ada query tambahan per kartu.
+     */
+    public function scholarshipNames(): string
+    {
+        if ($this->relationLoaded('scholarships') && $this->scholarships->isNotEmpty()) {
+            return $this->scholarships->pluck('nama')->implode(', ');
+        }
+
+        return (string) $this->beasiswa;
+    }
+
     public function testimonials(): HasMany
     {
         return $this->hasMany(Testimonial::class);
@@ -44,6 +69,18 @@ class MentorProfile extends Model
     public function scopeWilling(Builder $query): Builder
     {
         return $query->where('is_willing_to_help', true);
+    }
+
+    /** Alumni yang sudah memasang link YouTube di profilnya. */
+    public function scopeWithVideo(Builder $query): Builder
+    {
+        return $query->whereNotNull('youtube')->where('youtube', '!=', '');
+    }
+
+    /** ID video YouTube asli selalu 11 karakter. Nilai lain tidak dipakai untuk pemutar. */
+    public function hasPlayableVideo(): bool
+    {
+        return is_string($this->youtube) && preg_match('/^[A-Za-z0-9_-]{11}$/', $this->youtube) === 1;
     }
 
     /**

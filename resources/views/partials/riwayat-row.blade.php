@@ -3,7 +3,12 @@
     <div class="flex flex-wrap items-start gap-3">
         <span class="logo-tile {{ $row['tile'] }}">{{ $row['logo'] }}</span>
         <div class="min-w-0 flex-1">
-            <a href="{{ $row['detail_url'] }}" class="font-extrabold leading-snug hover:text-brand-600">{{ $row['name'] }}</a>
+            @if ($row['detail_url'])
+                <a href="{{ $row['detail_url'] }}" class="font-extrabold leading-snug hover:text-brand-600">{{ $row['name'] }}</a>
+            @else
+                <span class="font-extrabold leading-snug">{{ $row['name'] }}</span>
+                <span class="badge badge-gray ml-1">Sudah berakhir</span>
+            @endif
             <p class="text-xs text-muted">{{ $row['date'] }}</p>
             @if ($row['mentor'])
                 <p class="mt-1 text-sm"><span class="font-bold">Mentor:</span> {{ $row['mentor'] }}</p>
@@ -31,7 +36,7 @@
                 @if ($row['decline_reason'])
                     <p><span class="font-bold">Alasan mentor:</span> {{ $row['decline_reason'] }}</p>
                 @endif
-                @if ($row['status_key'] === 'declined' || $row['status_key'] === 'expired' || $row['status_key'] === 'cancelled')
+                @if ($row['detail_url'] && in_array($row['status_key'], ['declined', 'expired', 'cancelled'], true))
                     <p class="text-muted">Kamu bisa minta masukan ke mentor lain lewat halaman beasiswanya.</p>
                 @endif
                 <div class="flex flex-wrap items-center gap-3">
@@ -47,7 +52,7 @@
                 </div>
             </div>
         </details>
-    @else
+    @elseif ($row['detail_url'])
         <a href="{{ $row['detail_url'] }}" class="link text-sm">Lihat detail &rarr;</a>
     @endif
 </article>

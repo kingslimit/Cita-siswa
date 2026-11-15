@@ -111,7 +111,10 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('verification.notice');
+        // Verifikasi dimatikan: langsung ke beranda, tidak ada halaman "cek emailmu".
+        return User::emailVerificationRequired()
+            ? redirect()->route('verification.notice')
+            : redirect('/');
     }
 
     public function logout(Request $request): RedirectResponse

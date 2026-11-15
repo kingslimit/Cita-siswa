@@ -69,6 +69,22 @@
     </ol>
 </section>
 
+{{-- ===== Video alumni (otomatis dari profil alumni; tidak tampil kalau belum ada) ===== --}}
+@if ($videoMentors->isNotEmpty())
+<section class="space-y-4">
+    <div>
+        <p class="eyebrow">Cerita alumni</p>
+        <h2 class="h2">Dengar cerita kakak alumni</h2>
+        <p class="text-sm text-muted">Ketuk video untuk memutar. Videonya baru dimuat setelah kamu ketuk, jadi kuotamu aman.</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        @foreach ($videoMentors as $m)
+            @include('partials.alumni-video', ['m' => $m])
+        @endforeach
+    </div>
+</section>
+@endif
+
 {{-- ===== Beasiswa ===== --}}
 @if ($scholarships->isNotEmpty())
 <section class="space-y-4">

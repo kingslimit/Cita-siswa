@@ -9,8 +9,16 @@
 
 <form method="GET" class="flex gap-2">
     <input name="q" value="{{ $q }}" placeholder="Cari nama lomba" class="input max-w-sm">
+    @if ($onlyExpired)<input type="hidden" name="berakhir" value="1">@endif
     <button class="btn btn-soft btn-sm">Cari</button>
 </form>
+
+@if ($onlyExpired)
+    <div class="notice notice-warn">
+        Menampilkan lomba yang sudah berakhir saja.
+        <a href="{{ route('admin.competitions.index') }}" class="font-semibold underline">Tampilkan semua</a>
+    </div>
+@endif
 
 <div class="tbl-wrap">
     <table class="tbl">
@@ -19,6 +27,7 @@
                 <th>Nama</th>
                 <th>Kategori</th>
                 <th>Link resmi</th>
+                <th>Tanggal berakhir</th>
                 <th>Terakhir dicek</th>
                 <th>Status</th>
                 <th></th>
@@ -30,8 +39,10 @@
                     <td class="font-bold">{{ $item->nama }}</td>
                     <td>{{ $item->kategori ?: '-' }}</td>
                     <td class="max-w-[14rem] truncate">{{ $item->website ?: 'belum diisi' }}</td>
+                    <td class="whitespace-nowrap">{{ $item->endsOnText() ?? '-' }}</td>
                     <td class="whitespace-nowrap">{{ $item->last_checked_at?->format('d M Y') ?? '-' }}</td>
                     <td class="whitespace-nowrap">
+                        @if ($item->isExpired())<span class="badge badge-red">Berakhir</span>@endif
                         @if ($item->is_sample)<span class="badge badge-yellow">Contoh</span>@endif
                         @unless ($item->is_visible)<span class="text-muted">Disembunyikan</span>@endunless
                     </td>
@@ -45,7 +56,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada lomba.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Belum ada lomba.</td></tr>
             @endforelse
         </tbody>
     </table>
