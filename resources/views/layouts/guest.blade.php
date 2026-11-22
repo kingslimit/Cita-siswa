@@ -21,5 +21,25 @@
 
     <p class="text-center text-xs text-muted">{{ config('site.disclaimer') }}</p>
 </main>
+
+{{-- Cegah klik ganda di form masuk/daftar/reset: tombol dikunci setelah dikirim. Tanpa build, tanpa library. --}}
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (form.dataset.sent === '1') { e.preventDefault(); return; }
+    form.dataset.sent = '1';
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.dataset.label = btn.textContent; btn.textContent = 'Memproses...'; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+});
+// Tombol "kembali" di browser: buka kunci lagi.
+window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll('form[data-sent]').forEach(function (f) {
+        delete f.dataset.sent;
+        var b = f.querySelector('button[type="submit"]');
+        if (b) { b.disabled = false; b.removeAttribute('aria-busy'); if (b.dataset.label) b.textContent = b.dataset.label; }
+    });
+});
+</script>
 </body>
 </html>

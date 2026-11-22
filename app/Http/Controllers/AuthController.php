@@ -108,13 +108,12 @@ class AuthController extends Controller
             report($e);
         }
 
-        Auth::login($user);
-        $request->session()->regenerate();
+        // Tidak login otomatis: setelah daftar, siswa diarahkan ke halaman masuk dan login sendiri.
+        $pesan = User::emailVerificationRequired()
+            ? 'Akunmu sudah jadi. Kami kirim email verifikasi ke '.$user->email.'. Cek emailmu, lalu masuk di sini.'
+            : 'Akunmu sudah jadi. Silakan masuk.';
 
-        // Verifikasi dimatikan: langsung ke beranda, tidak ada halaman "cek emailmu".
-        return User::emailVerificationRequired()
-            ? redirect()->route('verification.notice')
-            : redirect('/');
+        return redirect()->route('login')->with('status', $pesan);
     }
 
     public function logout(Request $request): RedirectResponse
